@@ -17,6 +17,10 @@ import kotlin.math.log
 class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext) {
 
+  // Helper property to get current activity (RN 0.82+ compatible)
+  private val reactCurrentActivity
+    get() = reactApplicationContext.currentActivity
+
   override fun getName(): String {
     return NAME
   }
@@ -24,7 +28,7 @@ class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
   @ReactMethod
   fun getBrightness(promise: Promise) {
     try {
-      val lp = currentActivity?.window?.attributes
+      val lp = reactCurrentActivity?.window?.attributes
       promise.resolve(lp?.screenBrightness ?: -1f)
     } catch (e: Exception) {
       promise.reject("BRIGHTNESS_ERROR", "Error retrieving screen brightness", e)
@@ -50,7 +54,7 @@ class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
   fun setBrightness(level: Float) {
     try {
       val context: Context = reactApplicationContext
-      val window = currentActivity?.window
+      val window = reactCurrentActivity?.window
       val layoutParams = window?.attributes
 
       // Clamp the brightness level between 0 and 1
@@ -67,7 +71,7 @@ class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
         }
       }
 
-      currentActivity?.runOnUiThread {
+      reactCurrentActivity?.runOnUiThread {
           layoutParams?.screenBrightness = clampedLevel
           window?.attributes = layoutParams
       }
@@ -85,7 +89,7 @@ class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
   fun setSystemBrightness(level: Float) {
     try {
       val context: Context = reactApplicationContext
-      val window = currentActivity?.window
+      val window = reactCurrentActivity?.window
       val layoutParams = window?.attributes
 
       // Clamp the brightness level between 0 and 1
@@ -113,7 +117,7 @@ class RnDeviceBrightnessModule(reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun setBrightnessAnimation(level: Float, animationDuration: Double = 1000.0) {
-    val window = currentActivity?.window
+    val window = reactCurrentActivity?.window
     val layoutParams = window?.attributes
     val currentBrightness = layoutParams?.screenBrightness ?: -1f
 
